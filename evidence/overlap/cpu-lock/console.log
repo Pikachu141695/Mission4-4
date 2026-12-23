@@ -1,0 +1,44 @@
+>>> Starting Agent Boot Sequence...
+[1/6] Checking User Account               [OK]
+   ... Running as service user 'agent-admin' (uid=1001)
+[2/6] Verifying Environment Variables     [OK]
+   ... All required Envs correct
+[3/6] Checking Required Files             [OK]
+   ... Verified 'secret.key' with correct key string.
+[4/6] Checking Port Availability          [OK]
+   ... Port 15034 is available.
+[5/6] Verifying Log Permission            [OK]
+   ... Log directory is writable: /var/log/agent-app
+[6/6] Verifying Mission Environment       [OK]
+   ... MEMORY_LIMIT=512MB, CPU_MAX_OCCUPY=80%, MULTI_THREAD_ENABLE=True
+------------------------------------------------------------
+All Boot Checks Passed!
+Agent READY
+2026-12-23 18:16:29,020 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-23 18:16:29,021 [INFO] Agent listening at port 15034
+
+==================================================
+ [ Agent Initiate ] Resource Check 
+==================================================
+ [ MEMORY ] Limit: 512MB 		[ OK ]
+ [ CPU    ] Limit: 80%  		[ WARNING: Recommend Under 50% ]
+ [ THREAD ] Concurrency: True 		[ WARNING ]
+--------------------------------------------------
+ >>> SYSTEM WARNING: POTENTIAL DEADLOCK IN CONCURRENT MODE.
+==================================================
+
+2026-12-23 18:16:31,021 [INFO] [CpuWorker] Started. Maximum CPU Limit: 80%
+2026-12-23 18:16:31,021 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-23 18:16:34,124 [INFO] [CpuWorker] Current Load: 11.12%
+2026-12-23 18:16:37,225 [INFO] [CpuWorker] Current Load: 20.05%
+2026-12-23 18:16:40,328 [INFO] [CpuWorker] Current Load: 29.88%
+2026-12-23 18:16:43,429 [INFO] [CpuWorker] Current Load: 37.27%
+2026-12-23 18:16:46,530 [INFO] [CpuWorker] Current Load: 40.59%
+2026-12-23 18:16:49,631 [INFO] [CpuWorker] Current Load: 48.22%
+2026-12-23 18:16:52,734 [INFO] [CpuWorker] Current Load: 51.41%
+2026-12-23 18:16:52,835 [CRITICAL] [CpuWorker] CPU Threshold Violated! (51.410000000000004%).
+
+>>> [SYSTEM] WATCHDOG: INITIATING EMERGENCY ABORT (SIGTERM) <<<
+
+Terminated
+

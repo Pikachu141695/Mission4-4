@@ -1,0 +1,9 @@
+case        : all-three
+settings    : MEMORY_LIMIT=256 CPU_MAX_OCCUPY=80 MULTI_THREAD_ENABLE=true
+worker pid  : 891
+start       : 2026-12-23 18:15:46.724
+end         : 2026-12-23 18:16:19.135
+lifetime    : 32.4 s
+exit code   : 137 (128 + 9 = SIGKILL)
+ended by    : 프로그램이 스스로 끝났다
+kernel oom_kill count in this container: before=0 after=0

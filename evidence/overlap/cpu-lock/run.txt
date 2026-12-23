@@ -1,0 +1,9 @@
+case        : cpu-lock
+settings    : MEMORY_LIMIT=512 CPU_MAX_OCCUPY=80 MULTI_THREAD_ENABLE=true
+worker pid  : 1202
+start       : 2026-12-23 18:16:28.834
+end         : 2026-12-23 18:16:52.851
+lifetime    : 24.0 s
+exit code   : 143 (128 + 15 = SIGTERM)
+ended by    : 프로그램이 스스로 끝났다
+kernel oom_kill count in this container: before=0 after=0
