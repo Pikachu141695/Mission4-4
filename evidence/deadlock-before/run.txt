@@ -1,0 +1,9 @@
+case        : deadlock-before
+settings    : MEMORY_LIMIT=512 CPU_MAX_OCCUPY=50 MULTI_THREAD_ENABLE=true
+worker pid  : 898
+start       : 2026-12-23 10:02:44.494
+end         : 2026-12-23 10:05:44.170
+lifetime    : 179.7 s
+exit code   : 143 (128 + 15 = SIGTERM)
+ended by    : 관찰 시간 180초가 지나 run_case.sh가 SIGTERM을 보냈다
+kernel oom_kill count in this container: before=0 after=0

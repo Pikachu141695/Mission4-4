@@ -1,0 +1,62 @@
+case              MEM  CPU MT     life(s) exit maxRSS(MB)  maxHeap maxLoad(%) oom_kill  last event
+cpu-before        512   80 false     36.4  143       20.3        0      53.12     0->0  WATCHDOG ABORT at 53.12%
+cpu-after-fine    512   50 false    119.4  143      520.4      525      50.00     0->0  running until stopped by run_case.sh, cache flush x1
+cpu-10            512   10 false    239.7  143      520.6      525      10.00     0->0  running until stopped by run_case.sh, cache flush x3
+cpu-100-r1        512  100 false     30.2  143       20.6        0      50.32     0->0  WATCHDOG ABORT at 50.32%
+cpu-100-r2        512  100 false     30.2  143       20.3        0      55.99     0->0  WATCHDOG ABORT at 55.99%
+cpu-100-r3        512  100 false     27.1  143       20.5        0      56.62     0->0  WATCHDOG ABORT at 56.62%
+cpu-100-r4        512  100 false     42.6  143       20.5        0      54.12     0->0  WATCHDOG ABORT at 54.12%
+cpu-100-r5        512  100 false     30.2  143       20.5        0      53.41     0->0  WATCHDOG ABORT at 53.41%
+cpu-30            512   30 false    239.8  143      520.5      525      30.00     0->0  running until stopped by run_case.sh, cache flush x3
+cpu-51-r1         512   51 false     30.3  143       20.3        0      51.00     0->0  WATCHDOG ABORT at 51.00%
+cpu-51-r2         512   51 false     27.1  143       20.4        0      51.00     0->0  WATCHDOG ABORT at 51.00%
+cpu-51-r3         512   51 false     39.5  143       20.3        0      51.00     0->0  WATCHDOG ABORT at 51.00%
+cpu-51-r4         512   51 false     30.2  143       20.5        0      51.00     0->0  WATCHDOG ABORT at 51.00%
+cpu-51-r5         512   51 false     27.1  143       20.4        0      51.00     0->0  WATCHDOG ABORT at 51.00%
+cpu-60-r1         512   60 false     27.2  143       20.6        0      51.07     0->0  WATCHDOG ABORT at 51.07%
+cpu-60-r2         512   60 false     24.0  143       20.5        0      53.93     0->0  WATCHDOG ABORT at 53.93%
+cpu-60-r3         512   60 false     30.2  143       20.4        0      52.92     0->0  WATCHDOG ABORT at 52.92%
+cpu-60-r4         512   60 false     27.2  143       20.3        0      50.58     0->0  WATCHDOG ABORT at 50.58%
+cpu-60-r5         512   60 false     36.4  143       20.6        0      58.18     0->0  WATCHDOG ABORT at 58.18%
+cpu-80-r1         512   80 false     24.0  143       20.7        0      51.07     0->0  WATCHDOG ABORT at 51.07%
+cpu-80-r2         512   80 false     42.6  143       20.5        0      51.97     0->0  WATCHDOG ABORT at 51.97%
+cpu-80-r3         512   80 false     36.4  143       20.5        0      50.34     0->0  WATCHDOG ABORT at 50.34%
+cpu-80-r4         512   80 false     30.2  143       20.4        0      57.10     0->0  WATCHDOG ABORT at 57.10%
+cpu-80-r5         512   80 false     30.2  143       20.6        0      51.37     0->0  WATCHDOG ABORT at 51.37%
+dl-false-r01      512   50 false     14.5  143      120.6      100      26.45     0->0  running until stopped by run_case.sh, cache flush x0
+dl-false-r02      512   50 false     14.1  143      120.5      100      16.15     0->0  running until stopped by run_case.sh, cache flush x0
+dl-false-r03      512   50 false     15.0  143      120.6      125      10.56     0->0  running until stopped by run_case.sh, cache flush x0
+dl-false-r04      512   50 false     14.9  143      120.6      100      15.41     0->0  running until stopped by run_case.sh, cache flush x0
+dl-false-r05      512   50 false     14.8  143      120.5      100      16.97     0->0  running until stopped by run_case.sh, cache flush x0
+dl-false-r06      512   50 false     14.4  143      120.3      100      15.47     0->0  running until stopped by run_case.sh, cache flush x0
+dl-false-r07      512   50 false     14.2  143      120.5      100      16.12     0->0  running until stopped by run_case.sh, cache flush x0
+dl-false-r08      512   50 false     15.1  143      120.4      125      13.07     0->0  running until stopped by run_case.sh, cache flush x0
+dl-false-r09      512   50 false     14.9  143      120.5      100      24.02     0->0  running until stopped by run_case.sh, cache flush x0
+dl-false-r10      512   50 false     14.6  143      120.5      100      23.60     0->0  running until stopped by run_case.sh, cache flush x0
+dl-true-r01       512   50 true      14.5  143       20.2        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+dl-true-r02       512   50 true      14.3  143       20.5        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+dl-true-r03       512   50 true      15.0  143       20.5        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+dl-true-r04       512   50 true      14.9  143       20.5        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+dl-true-r05       512   50 true      14.7  143       20.3        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+dl-true-r06       512   50 true      14.6  143       20.5        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+dl-true-r07       512   50 true      15.0  143       20.5        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+dl-true-r08       512   50 true      14.8  143       20.5        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+dl-true-r09       512   50 true      14.9  143       20.5        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+dl-true-r10       512   50 true      14.6  143       20.3        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+mem-050            50   50 false      5.2  137       45.4       50       0.00     0->0  MemoryGuard SELF-TERMINATED
+mem-100           100   50 false     11.3  137       95.3      100       0.00     0->0  MemoryGuard SELF-TERMINATED
+mem-150           150   50 false     17.4  137      145.3      150       0.00     0->0  MemoryGuard SELF-TERMINATED
+mem-200           200   50 false     23.4  137      195.3      200       0.00     0->0  MemoryGuard SELF-TERMINATED
+mem-257           257   50 false    179.6  143      270.5      275      50.00     0->0  running until stopped by run_case.sh, cache flush x5
+mem-300           300   50 false    179.4  143      295.6      300      50.00     0->0  running until stopped by run_case.sh, cache flush x4
+mem-400           400   50 false    179.3  143      395.7      400      50.00     0->0  running until stopped by run_case.sh, cache flush x3
+oom-before        256   50 false     32.4  137      270.4      275       0.00     0->0  MemoryGuard SELF-TERMINATED
+cpu-after         512   50 false    179.7  143      520.6      525      50.00     0->0  running until stopped by run_case.sh, cache flush x2
+cpu-before-r1     512   80 false     30.4  143       20.7        0      58.00     0->0  WATCHDOG ABORT at 58.00%
+cpu-before-r2     512   80 false     36.4  143       20.6        0      54.25     0->0  WATCHDOG ABORT at 54.25%
+cpu-before-r3     512   80 false     42.6  143       20.4        0      53.29     0->0  WATCHDOG ABORT at 53.29%
+deadlock-after    512   50 false    179.7  143      520.8      525      50.00     0->0  running until stopped by run_case.sh, cache flush x2
+deadlock-before   512   50 true     179.7  143       20.5        0       0.00     0->0  BLOCKED, then stopped by run_case.sh
+kernel-oom        512   50 false     24.4  137      195.1      175      36.28     0->1  killed without a program message
+oom-after         512   50 false    179.7  143      520.7      525      50.00     0->0  running until stopped by run_case.sh, cache flush x2
+oom-before        256   50 false     32.4  137      270.6      275       0.00     0->0  MemoryGuard SELF-TERMINATED

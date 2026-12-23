@@ -1,0 +1,55 @@
+>>> Starting Agent Boot Sequence...
+[1/6] Checking User Account               [OK]
+   ... Running as service user 'agent-admin' (uid=1001)
+[2/6] Verifying Environment Variables     [OK]
+   ... All required Envs correct
+[3/6] Checking Required Files             [OK]
+   ... Verified 'secret.key' with correct key string.
+[4/6] Checking Port Availability          [OK]
+   ... Port 15034 is available.
+[5/6] Verifying Log Permission            [OK]
+   ... Log directory is writable: /var/log/agent-app
+[6/6] Verifying Mission Environment       [OK]
+   ... MEMORY_LIMIT=512MB, CPU_MAX_OCCUPY=50%, MULTI_THREAD_ENABLE=False
+------------------------------------------------------------
+All Boot Checks Passed!
+Agent READY
+2026-12-23 10:10:11,112 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-23 10:10:11,112 [INFO] Agent listening at port 15034
+
+==================================================
+ [ Agent Initiate ] Resource Check 
+==================================================
+ [ MEMORY ] Limit: 512MB 		[ OK ]
+ [ CPU    ] Limit: 50%  		[ OK ]
+ [ THREAD ] Concurrency: False 		[ OK ]
+--------------------------------------------------
+ >>> SYSTEM STATUS: STABLE. STARTING WORKLOAD MONITORING...
+==================================================
+
+2026-12-23 10:10:13,112 [INFO] >>> Scenario Selected: [Healthy System Monitoring]
+
+>>> [SYSTEM] ALL CONFIGURATIONS OPTIMAL. RUNNING STABILITY TEST... <<<
+
+2026-12-23 10:10:13,112 [INFO] [Scheduler] Task Scheduler Initialized.
+2026-12-23 10:10:13,112 [INFO] [Scheduler] Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']
+2026-12-23 10:10:13,112 [INFO] [Scheduler] Starting task execution...
+2026-12-23 10:10:13,112 [INFO] [Thread-A] Task Started. Calculating... (20%)
+2026-12-23 10:10:13,163 [INFO] [Thread-A] Calculating... (40%)
+2026-12-23 10:10:13,213 [INFO] [Thread-A] Calculating... (60%)
+2026-12-23 10:10:13,263 [INFO] [Thread-A] Calculating... (80%)
+2026-12-23 10:10:13,314 [INFO] [Thread-A] Task Completed. (100%)
+2026-12-23 10:10:13,364 [INFO] [Thread-B] Task Started. Calculating... (20%)
+2026-12-23 10:10:13,414 [INFO] [Thread-B] Calculating... (40%)
+2026-12-23 10:10:13,465 [INFO] [Thread-B] Calculating... (60%)
+2026-12-23 10:10:13,515 [INFO] [Thread-B] Calculating... (80%)
+2026-12-23 10:10:13,565 [INFO] [Thread-B] Task Completed. (100%)
+2026-12-23 10:10:13,616 [INFO] [Thread-C] Task Started. Calculating... (20%)
+2026-12-23 10:10:13,666 [INFO] [Thread-C] Calculating... (40%)
+2026-12-23 10:10:13,716 [INFO] [Thread-C] Calculating... (60%)
+2026-12-23 10:10:13,766 [INFO] [Thread-C] Calculating... (80%)
+2026-12-23 10:10:13,817 [INFO] [Thread-C] Task Completed. (100%)
+2026-12-23 10:10:13,867 [INFO] [Scheduler] All tasks completed.
+2026-12-23 10:10:13,873 [INFO] [CpuWorker] Started. Maximum CPU Limit: 50%
+2026-12-23 10:10:13,874 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-23 10:10:13,874 [INFO] [CpuWorker] Current Load: 5.00%

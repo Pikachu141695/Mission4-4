@@ -1,0 +1,5 @@
+# 제공 프로그램과 시험 키는 올리지 않는다
+agent-app-leak*
+secret.key
+# 재현하며 꺼낸 개인 기록
+my-evidence/

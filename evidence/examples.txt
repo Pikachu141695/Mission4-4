@@ -1,0 +1,49 @@
+$ python3 examples/leak_fix.py
+요청 수   leak RSS  bounded RSS
+     0      0.1MB        0.0MB
+     4     20.0MB       20.0MB
+     8     39.9MB       24.9MB
+    16     79.9MB       24.9MB
+    32    154.9MB       24.9MB
+
+200MB 예약 직후    VSZ +200.0MB  RSS +0.0MB
+50MB만 쓴 뒤       VSZ +200.0MB  RSS +50.0MB
+
+$ python3 examples/race_and_deadlock.py race
+락 없음: 기대값 4000, 실제값 2001
+락 있음: 기대값 4000, 실제값 4000
+
+$ python3 examples/race_and_deadlock.py deadlock
+2026-12-23 10:09:21,263 [Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]
+2026-12-23 10:09:21,264 [Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B]
+2026-12-23 10:09:21,764 [Worker-Thread-1] WAITING for [Socket_Pool_B]
+2026-12-23 10:09:21,764 [Worker-Thread-2] WAITING for [Shared_Memory_A]
+결과: 5초가 지나도 끝나지 않은 스레드 ['Worker-Thread-1', 'Worker-Thread-2'] -> 교착상태
+
+$ python3 examples/race_and_deadlock.py ordered
+2026-12-23 10:09:26,287 [Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]
+2026-12-23 10:09:26,788 [Worker-Thread-1] WAITING for [Socket_Pool_B]
+2026-12-23 10:09:26,788 [Worker-Thread-1] LOCK ACQUIRED: [Socket_Pool_B] -> 작업 완료
+2026-12-23 10:09:26,788 [Worker-Thread-2] LOCK ACQUIRED: [Shared_Memory_A]
+2026-12-23 10:09:27,289 [Worker-Thread-2] WAITING for [Socket_Pool_B]
+2026-12-23 10:09:27,289 [Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B] -> 작업 완료
+결과: 1.0초 만에 모두 완료
+
+$ python3 examples/race_and_deadlock.py timeout
+2026-12-23 10:09:27,314 [Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]
+2026-12-23 10:09:27,314 [Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B]
+2026-12-23 10:09:28,814 [Worker-Thread-1] TIMEOUT: [Socket_Pool_B] 를 1초 안에 못 잡음 -> [Shared_Memory_A] 반납
+2026-12-23 10:09:28,815 [Worker-Thread-2] TIMEOUT: [Shared_Memory_A] 를 1초 안에 못 잡음 -> [Socket_Pool_B] 반납
+2026-12-23 10:09:29,044 [Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B]
+2026-12-23 10:09:29,544 [Worker-Thread-2] LOCK ACQUIRED: [Shared_Memory_A] -> 작업 완료
+2026-12-23 10:09:29,671 [Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]
+2026-12-23 10:09:30,171 [Worker-Thread-1] LOCK ACQUIRED: [Socket_Pool_B] -> 작업 완료
+결과: 2.9초 만에 모두 완료
+
+
+$ python3 examples/cpu_contention.py 0
+코어 0번 하나에 묶어서 측정 (같은 계산 6,000,000회)
+걸린 시간  0.14초  CPU 시간 0.14초  대기 시간  0.01초  <- 부하 없음
+걸린 시간  0.27초  CPU 시간 0.14초  대기 시간  0.14초  <- 부하 1개
+걸린 시간  0.53초  CPU 시간 0.13초  대기 시간  0.40초  <- 부하 3개
+걸린 시간  0.18초  CPU 시간 0.13초  대기 시간  0.05초  <- 부하 3개, nice=10

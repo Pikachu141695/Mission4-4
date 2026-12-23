@@ -1,0 +1,9 @@
+case        : oom-before
+settings    : MEMORY_LIMIT=256 CPU_MAX_OCCUPY=50 MULTI_THREAD_ENABLE=false
+worker pid  : 927
+start       : 2026-12-23 10:02:44.478
+end         : 2026-12-23 10:03:16.891
+lifetime    : 32.4 s
+exit code   : 137 (128 + 9 = SIGKILL)
+ended by    : 프로그램이 스스로 끝났다
+kernel oom_kill count in this container: before=0 after=0

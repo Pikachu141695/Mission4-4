@@ -1,0 +1,95 @@
+# whoami
+root
+# ./agent-app-leak
+>>> Starting Agent Boot Sequence...
+[1/6] Checking User Account               [FAIL]
+   >>> Error: Running as 'root' is forbidden.
+[2/6] Verifying Environment Variables     [FAIL]
+   >>> Skipped due to previous critical failure.
+[3/6] Checking Required Files             [FAIL]
+   >>> Skipped due to previous critical failure.
+[4/6] Checking Port Availability          [FAIL]
+   >>> Skipped due to previous critical failure.
+[5/6] Verifying Log Permission            [FAIL]
+exit code: 1
+
+$ MEMORY_LIMIT=600 timeout 5 ./agent-app-leak
+>>> Starting Agent Boot Sequence...
+[6/6] Verifying Mission Environment       [FAIL]
+   >>> MEMORY_LIMIT too high (600MB). Maximum: 512MB
+--------------------------------------------------
+System Boot Failed. Process Terminated.
+exit code: 1
+
+$ CPU_MAX_OCCUPY=5 timeout 5 ./agent-app-leak
+>>> Starting Agent Boot Sequence...
+[6/6] Verifying Mission Environment       [FAIL]
+   >>> CPU_MAX_OCCUPY too low (5%). Minimum: 10%
+--------------------------------------------------
+System Boot Failed. Process Terminated.
+exit code: 1
+
+$ AGENT_PORT=8080 timeout 5 ./agent-app-leak
+>>> Starting Agent Boot Sequence...
+[2/6] Verifying Environment Variables     [FAIL]
+   >>> Port mismatch (Expected 15034, Got 8080)
+[3/6] Checking Required Files             [FAIL]
+   >>> Skipped due to previous critical failure.
+[4/6] Checking Port Availability          [FAIL]
+   >>> Skipped due to previous critical failure.
+[5/6] Verifying Log Permission            [FAIL]
+   >>> Skipped due to previous critical failure.
+[6/6] Verifying Mission Environment       [FAIL]
+   >>> Skipped due to previous critical failure.
+--------------------------------------------------
+System Boot Failed. Process Terminated.
+exit code: 1
+
+$ AGENT_KEY_PATH=/tmp timeout 5 ./agent-app-leak
+>>> Starting Agent Boot Sequence...
+[2/6] Verifying Environment Variables     [FAIL]
+   >>> Key Path Mismatch. Expected: /home/agent-admin/agent-app/api_keys
+[3/6] Checking Required Files             [FAIL]
+   >>> Skipped due to previous critical failure.
+[4/6] Checking Port Availability          [FAIL]
+   >>> Skipped due to previous critical failure.
+[5/6] Verifying Log Permission            [FAIL]
+   >>> Skipped due to previous critical failure.
+[6/6] Verifying Mission Environment       [FAIL]
+   >>> Skipped due to previous critical failure.
+--------------------------------------------------
+System Boot Failed. Process Terminated.
+exit code: 1
+
+$ AGENT_UPLOAD_DIR=/nope timeout 5 ./agent-app-leak
+>>> Starting Agent Boot Sequence...
+[2/6] Verifying Environment Variables     [FAIL]
+   >>> Upload Path Mismatch. Expected: /home/agent-admin/agent-app/upload_files
+[3/6] Checking Required Files             [FAIL]
+   >>> Skipped due to previous critical failure.
+[4/6] Checking Port Availability          [FAIL]
+   >>> Skipped due to previous critical failure.
+[5/6] Verifying Log Permission            [FAIL]
+   >>> Skipped due to previous critical failure.
+[6/6] Verifying Mission Environment       [FAIL]
+   >>> Skipped due to previous critical failure.
+--------------------------------------------------
+System Boot Failed. Process Terminated.
+exit code: 1
+
+$ env -u AGENT_HOME timeout 5 ./agent-app-leak
+>>> Starting Agent Boot Sequence...
+[2/6] Verifying Environment Variables     [FAIL]
+   >>> Critical Env 'AGENT_HOME' is missing.
+[3/6] Checking Required Files             [FAIL]
+   >>> Skipped due to previous critical failure.
+[4/6] Checking Port Availability          [FAIL]
+   >>> Skipped due to previous critical failure.
+[5/6] Verifying Log Permission            [FAIL]
+   >>> Skipped due to previous critical failure.
+[6/6] Verifying Mission Environment       [FAIL]
+   >>> Skipped due to previous critical failure.
+--------------------------------------------------
+System Boot Failed. Process Terminated.
+exit code: 1
+

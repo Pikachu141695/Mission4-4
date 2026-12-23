@@ -1,0 +1,5 @@
+[Wed Dec 23 10:03:08 2026] monitor.sh invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Wed Dec 23 10:03:08 2026] [  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name
+[Wed Dec 23 10:03:08 2026] [  24835]  1001 24835      726      531       32      499         0    45056        0             0 agent-app-leak
+[Wed Dec 23 10:03:08 2026] [  25128]  1001 25128    94759    49947    49322      625         0   495616        0             0 agent-app-leak
+[Wed Dec 23 10:03:08 2026] Memory cgroup out of memory: Killed process 25128 (agent-app-leak) total-vm:379036kB, anon-rss:197288kB, file-rss:2500kB, shmem-rss:0kB, UID:1001 pgtables:484kB oom_score_adj:0

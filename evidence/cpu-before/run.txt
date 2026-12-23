@@ -1,0 +1,9 @@
+case        : cpu-before-r1
+settings    : MEMORY_LIMIT=512 CPU_MAX_OCCUPY=80 MULTI_THREAD_ENABLE=false
+worker pid  : 947
+start       : 2026-12-23 10:02:44.483
+end         : 2026-12-23 10:03:14.876
+lifetime    : 30.4 s
+exit code   : 143 (128 + 15 = SIGTERM)
+ended by    : 프로그램이 스스로 끝났다
+kernel oom_kill count in this container: before=0 after=0

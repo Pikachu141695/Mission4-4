@@ -1,0 +1,57 @@
+$ date '+%F %T'
+2026-12-23 10:03:44
+$ ps -ef | grep '[a]gent-app-leak'
+agent-a+     876     874  0 10:02 ?        00:00:00 script -qefc ./agent-app-leak /home/agent-admin/evidence/deadlock-before/console.raw
+agent-a+     877     876  0 10:02 pts/0    00:00:00 sh -c ./agent-app-leak
+agent-a+     878     877  0 10:02 pts/0    00:00:00 ./agent-app-leak
+agent-a+     898     878  0 10:02 pts/0    00:00:00 ./agent-app-leak
+$ PID=$(bin/monitor.sh -w); echo "PID=$PID"
+PID=898
+$ pstree -pt $(pgrep -o -x agent-app-leak)
+agent-app-leak(878)---agent-app-leak(898)-+-{agent-app-leak}(975)
+                                          `-{agent-app-leak}(976)
+$ ps -L -o pid,tid,ni,stat,wchan:20,pcpu,pmem,rss,vsz,time,etime,comm -p $PID
+    PID     TID  NI STAT WCHAN                %CPU %MEM   RSS    VSZ     TIME     ELAPSED COMMAND
+    898     898  10 SNl+ futex_wait            0.0  0.1 21132 174204 00:00:00       00:59 agent-app-leak
+    898     975  10 SNl+ futex_wait            0.0  0.1 21132 174204 00:00:00       00:52 agent-app-leak
+    898     976  10 SNl+ futex_wait            0.0  0.1 21132 174204 00:00:00       00:52 agent-app-leak
+$ top -H -b -n 2 -d 30 -w 100 -p $PID
+top - 10:03:44 up 13 min,  0 user,  load average: 0.75, 0.58, 0.28
+Threads:   3 total,   0 running,   3 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.0 us,  4.9 sy,  4.9 ni, 90.2 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :  16087.1 total,  11396.9 free,   2323.1 used,   2682.2 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.  13764.0 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+    898 agent-a+  30  10  174204  21132  11456 S   0.0   0.1   0:00.04 agent-app-leak
+    975 agent-a+  30  10  174204  21132  11456 S   0.0   0.1   0:00.00 agent-app-leak
+    976 agent-a+  30  10  174204  21132  11456 S   0.0   0.1   0:00.00 agent-app-leak
+
+top - 10:04:14 up 13 min,  0 user,  load average: 0.80, 0.61, 0.30
+Threads:   3 total,   0 running,   3 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  4.1 us,  1.7 sy,  4.4 ni, 82.0 id,  6.5 wa,  0.0 hi,  1.2 si,  0.1 st 
+MiB Mem :  16087.1 total,  12044.9 free,   1605.8 used,   2751.5 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.  14481.2 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+    898 agent-a+  30  10  174204  21132  11456 S   0.0   0.1   0:00.04 agent-app-leak
+    975 agent-a+  30  10  174204  21132  11456 S   0.0   0.1   0:00.00 agent-app-leak
+    976 agent-a+  30  10  174204  21132  11456 S   0.0   0.1   0:00.00 agent-app-leak
+$ tail -n 4 $AGENT_LOG_DIR/agent_app.log
+2026-12-23 10:02:53,733 [INFO] [AgentWorker][Worker-Thread-1] Need resource [Socket_Pool_B] to finish job.
+2026-12-23 10:02:53,733 [INFO] [AgentWorker][Worker-Thread-2] Need resource [Shared_Memory_A] to write logs.
+2026-12-23 10:02:53,734 [INFO] [AgentWorker][Worker-Thread-1] WAITING for [Socket_Pool_B]... (Status: BLOCKED)
+2026-12-23 10:02:53,734 [INFO] [AgentWorker][Worker-Thread-2] WAITING for [Shared_Memory_A]... (Status: BLOCKED)
+$ stat -c 'last write: %y  size: %s bytes' $AGENT_LOG_DIR/agent_app.log
+last write: 2026-12-23 10:02:53.734464698 +0000  size: 1517 bytes
+$ bin/thread_state.sh -w 30
+PID 898  1차 2026-12-23 10:04:14  2차 2026-12-23 10:04:44  간격 30초
+TID     STATE WCHAN                SYSCALL    FUTEX_ADDR       TIMEOUT  CTXSW(1st->2nd)    CPU_us(1st->2nd)
+898     S     __futex_wait         futex      0x7f49e4000b70   none     42->42             50803->50803
+975     S     __futex_wait         futex      0x21be5b80       none     15->15             1513->1513
+976     S     __futex_wait         futex      0x21bccc80       none     22->22             1145->1145
+판정: 진행 없음. 30초 동안 어느 스레드도 CPU를 받지 않았다.
+$ stat -c 'last write: %y  size: %s bytes' $AGENT_LOG_DIR/agent_app.log
+last write: 2026-12-23 10:02:53.734464698 +0000  size: 1517 bytes
+$ ss -tln | grep 15034
+LISTEN 0      1            0.0.0.0:15034      0.0.0.0:*          
