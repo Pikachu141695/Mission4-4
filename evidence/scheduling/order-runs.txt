@@ -1,4 +1,6 @@
-# 1단계: 같은 시각, 다른 이미지. m44-case-*는 ubuntu:24.04, m44-dlfalse와 m44-mem257은 도구를 미리 설치한 이미지
+# 줄 형식: 스케줄러가 시작한 시각, 컨테이너, M=MEMORY_LIMIT, C=CPU_MAX_OCCUPY, 실행 순서(글자 하나가 한 단계)
+
+# 관찰 1: 같은 시각, 두 이미지. m44-case-*는 ubuntu:24.04, m44-dlfalse와 m44-mem257은 도구를 미리 설치한 이미지
 2026-12-23 10:06:48,027 m44-case-oom-after M=512 C=50 AAAAABBBBBCCCCC
 2026-12-23 10:06:51,513 m44-case-oom-after M=512 C=50 AAAAABBBBBCCCCC
 2026-12-23 10:06:54,994 m44-case-oom-after M=512 C=50 AAAAABBBBBCCCCC
@@ -16,7 +18,7 @@
 2026-12-23 10:06:55,496 m44-mem257 M=512 C=50 BBBBBCCCCCAAAAA
 2026-12-23 10:06:58,978 m44-mem257 M=512 C=50 BBBBBCCCCCAAAAA
 
-# 2단계: 이미지, 컨테이너 이름, 메모리 한도를 바꾼 새 컨테이너. labbase는 도구를 미리 설치한 이미지, 200m은 --memory 200m
+# 관찰 2: 새로 만든 컨테이너 세 개. t2-plain은 ubuntu:24.04, 이름에 labbase가 있는 것은 도구를 미리 설치한 이미지, 200m은 --memory 200m
 2026-12-23 10:07:36,495 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
 2026-12-23 10:07:39,980 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
 2026-12-23 10:07:43,472 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
@@ -27,38 +29,7 @@
 2026-12-23 10:07:39,999 m44-t3-labbase-200m M=512 C=50 BBBBBCCCCCAAAAA
 2026-12-23 10:07:43,475 m44-t3-labbase-200m M=512 C=50 BBBBBCCCCCAAAAA
 
-# 3단계: m44-t2-plain 안에서 /etc/machine-id 만 바꿔 한 번씩 실행
-machine-id=<none>  2026-12-23 10:08:03,513 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=labbase-value  2026-12-23 10:08:06,412 m44-t2-plain M=512 C=50 BBBBBCCCCCAAAAA
-machine-id=9908cca515a6731e86acb768666384b0  2026-12-23 10:08:09,412 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=01d6eeef5996d7c4c6f929405221d47f  2026-12-23 10:08:12,413 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=65efe7b72c1649ca05e53f6d088d669a  2026-12-23 10:08:15,415 m44-t2-plain M=512 C=50 BBBBBCCCCCAAAAA
-machine-id=ff63e57830fedcca0037711cf254268b  2026-12-23 10:08:18,416 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=785e72504d0e370f62f13796e238c496  2026-12-23 10:08:21,413 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=6cce35fd753a9b9dfd147873e538c60f  2026-12-23 10:08:24,415 m44-t2-plain M=512 C=50 BBBBBCCCCCAAAAA
-machine-id=2e62fa0f27c11346452bf290c7abd06d  2026-12-23 10:08:27,316 m44-t2-plain M=512 C=50 AABBCCAABBCCABC
-machine-id=5e48979c08805fb4ac27618190c0c3cf  2026-12-23 10:08:30,523 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=again-1  2026-12-23 10:08:33,516 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=<none>  2026-12-23 10:08:36,515 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-
-# 값마다 5회 반복
-machine-id=none      2026-12-23 10:10:13,112 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=none      2026-12-23 10:10:16,289 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=none      2026-12-23 10:10:19,471 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=none      2026-12-23 10:10:22,648 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=none      2026-12-23 10:10:25,828 m44-t2-plain M=512 C=50 AAAAABBBBBCCCCC
-machine-id=2e62fa0f  2026-12-23 10:10:28,816 m44-t2-plain M=512 C=50 AABBCCAABBCCABC
-machine-id=2e62fa0f  2026-12-23 10:10:32,303 m44-t2-plain M=512 C=50 AABBCCAABBCCABC
-machine-id=2e62fa0f  2026-12-23 10:10:35,818 m44-t2-plain M=512 C=50 AABBCCAABBCCABC
-machine-id=2e62fa0f  2026-12-23 10:10:39,287 m44-t2-plain M=512 C=50 AABBCCAABBCCABC
-machine-id=2e62fa0f  2026-12-23 10:10:42,780 m44-t2-plain M=512 C=50 AABBCCAABBCCABC
-machine-id=8b8b9116  2026-12-23 10:10:45,987 m44-t2-plain M=512 C=50 BBBBBCCCCCAAAAA
-machine-id=8b8b9116  2026-12-23 10:10:49,178 m44-t2-plain M=512 C=50 BBBBBCCCCCAAAAA
-machine-id=8b8b9116  2026-12-23 10:10:52,390 m44-t2-plain M=512 C=50 BBBBBCCCCCAAAAA
-machine-id=8b8b9116  2026-12-23 10:10:55,732 m44-t2-plain M=512 C=50 BBBBBCCCCCAAAAA
-machine-id=8b8b9116  2026-12-23 10:10:59,078 m44-t2-plain M=512 C=50 BBBBBCCCCCAAAAA
-
-# 컨테이너 m44-case-oom-after(machine-id 없음)에서 약 15초 간격으로 반복
+# 관찰 3: 컨테이너 m44-case-oom-after(ubuntu:24.04)에서 약 15초 간격으로 반복
 2026-12-23 10:07:02,054 m44-case-oom-after M=512 C=50 AAAAABBBBBCCCCC
 2026-12-23 10:07:17,040 m44-case-oom-after M=512 C=50 AAAAABBBBBCCCCC
 2026-12-23 10:07:32,029 m44-case-oom-after M=512 C=50 AAAAABBBBBCCCCC

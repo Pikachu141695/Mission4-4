@@ -1,0 +1,22 @@
+2026-12-23 10:06:46,026 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-23 10:06:46,026 [INFO] Agent listening at port 15034
+2026-12-23 10:06:48,027 [INFO] >>> Scenario Selected: [Healthy System Monitoring]
+2026-12-23 10:06:48,027 [INFO] [Scheduler] Task Scheduler Initialized.
+2026-12-23 10:06:48,027 [INFO] [Scheduler] Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']
+2026-12-23 10:06:48,027 [INFO] [Scheduler] Starting task execution...
+2026-12-23 10:06:48,027 [INFO] [Thread-A] Task Started. Calculating... (20%)
+2026-12-23 10:06:48,077 [INFO] [Thread-A] Calculating... (40%)
+2026-12-23 10:06:48,128 [INFO] [Thread-A] Calculating... (60%)
+2026-12-23 10:06:48,178 [INFO] [Thread-A] Calculating... (80%)
+2026-12-23 10:06:48,228 [INFO] [Thread-A] Task Completed. (100%)
+2026-12-23 10:06:48,279 [INFO] [Thread-B] Task Started. Calculating... (20%)
+2026-12-23 10:06:48,329 [INFO] [Thread-B] Calculating... (40%)
+2026-12-23 10:06:48,379 [INFO] [Thread-B] Calculating... (60%)
+2026-12-23 10:06:48,430 [INFO] [Thread-B] Calculating... (80%)
+2026-12-23 10:06:48,480 [INFO] [Thread-B] Task Completed. (100%)
+2026-12-23 10:06:48,531 [INFO] [Thread-C] Task Started. Calculating... (20%)
+2026-12-23 10:06:48,581 [INFO] [Thread-C] Calculating... (40%)
+2026-12-23 10:06:48,631 [INFO] [Thread-C] Calculating... (60%)
+2026-12-23 10:06:48,682 [INFO] [Thread-C] Calculating... (80%)
+2026-12-23 10:06:48,732 [INFO] [Thread-C] Task Completed. (100%)
+2026-12-23 10:06:48,783 [INFO] [Scheduler] All tasks completed.

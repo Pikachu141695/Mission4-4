@@ -1,99 +1,134 @@
-"""로그에 찍힌 작업 순서를 스케줄링 기법별 예상 순서와 비교한다.
+"""스케줄링 기법 세 가지를 같은 작업으로 실제 돌려 재고, 프로그램 로그의 실행 순서를 정리한다.
 
-기법마다 "이 기법이라면 로그가 이렇게 찍혀야 한다"를 먼저 계산해 두고, 실제 로그가 어느 것과 같은지 본다.
-로그의 시각으로 첫 응답(시작까지 기다린 시간)과 완료 시각도 잰다.
+1) 인자 없이 실행: 길이가 같은 작업 3개(작업마다 50ms짜리 5단계)를 FCFS, Round-Robin(2단계씩),
+   Priority(C > B > A)로 실행해 평균 첫 응답, 평균 완료, 교체 횟수, 전체 소요를 잰다.
+   여기서 나오는 수치는 이 예제의 값이며 제공 프로그램의 값이 아니다.
+2) 로그 파일을 주면: 로그의 시각으로 실행 순서, 교체 횟수, 한 번에 이어서 한 단계 수와 교체 주기를 정리한다.
 
-사용법: python3 examples/scheduling_patterns.py <console.log> [console.log ...]
+사용법: python3 examples/scheduling_patterns.py [로그파일 ...]
 """
 
 import re
 import sys
-from collections import defaultdict, deque
+import time
+from collections import deque
 from datetime import datetime
+from itertools import groupby
 
-TASKS = ["A", "B", "C"]   # 로그의 "Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']" 순서
-STEPS = 5                 # 작업마다 20% -> 100% 다섯 단계
+TASKS = ["A", "B", "C"]   # 도착 순서
+STEPS = 5                 # 작업마다 단계 수
+STEP_SEC = 0.05           # 한 단계의 길이
+
 STAMP = r"^(\S+ \S+) \[INFO\] "
+REGISTERED = re.compile(STAMP + r"\[Scheduler\] Registered Tasks: (.*)")
 BEGIN = re.compile(STAMP + r"\[Scheduler\] Starting task execution")
-# "Preempted. Progress saved" 줄은 일을 한 단계가 아니라 차례를 내놓은 기록이라 순서에 넣지 않는다
+END = re.compile(STAMP + r"\[Scheduler\] All tasks completed")
 STEP = re.compile(STAMP + r"\[Thread-([A-Z])\] (?:Task Started|Calculating|Resumed|Task Completed)")
 
 
-def fcfs(tasks):
-    """먼저 온 것부터 하나를 끝까지 하고 다음으로 넘어간다."""
-    return [t for t in tasks for _ in range(STEPS)]
+def work():
+    """한 단계 분량의 계산. 정해진 길이만큼 CPU를 붙잡는다."""
+    end = time.perf_counter() + STEP_SEC
+    while time.perf_counter() < end:
+        pass
 
 
-def round_robin(tasks, quantum):
-    """정해진 몫(quantum)만큼 하고, 남았으면 줄 맨 뒤로 간다."""
-    queue, left, out = deque(tasks), {t: STEPS for t in tasks}, []
+def run(tasks, quantum):
+    """줄 맨 앞 작업을 quantum 단계까지 실행하고, 남았으면 줄 맨 뒤로 보낸다.
+
+    quantum이 STEPS와 같으면 한 번 잡은 작업을 끝까지 하므로 끼어들기가 없다.
+    """
+    queue, left = deque(tasks), {t: STEPS for t in tasks}
+    order, first, done = [], {}, {}
+    start = time.perf_counter()
     while queue:
-        t = queue.popleft()
-        run = min(quantum, left[t])
-        out += [t] * run
-        left[t] -= run
-        if left[t]:
-            queue.append(t)
-    return out
+        task = queue.popleft()
+        first.setdefault(task, (time.perf_counter() - start) * 1000)
+        for _ in range(min(quantum, left[task])):
+            work()
+            left[task] -= 1
+            order.append(task)
+        if left[task]:
+            queue.append(task)
+        else:
+            done[task] = (time.perf_counter() - start) * 1000
+    return "".join(order), first, done
 
 
-def priority(tasks, rank):
-    """등록 순서와 상관없이 우선순위가 높은 것부터 하나씩 끝까지 한다(비선점)."""
-    return fcfs(sorted(tasks, key=rank.index))
+def switches(order):
+    return sum(a != b for a, b in zip(order, order[1:]))
 
 
-def switches(seq):
-    return sum(a != b for a, b in zip(seq, seq[1:]))
+def measure():
+    rank = ["C", "B", "A"]   # 앞에 있을수록 급한 작업이라고 정한 예
+    policies = {
+        "FCFS": (TASKS, STEPS),                                      # 도착 순서대로, 끝까지
+        "Round-Robin": (TASKS, 2),                                   # 도착 순서대로, 2단계씩 돌아가며
+        "Priority": (sorted(TASKS, key=rank.index), STEPS),          # 급한 것부터, 끝까지
+    }
+    print(f"작업 {len(TASKS)}개, 작업마다 {STEPS}단계, 한 단계 {STEP_SEC * 1000:.0f}ms, 도착 순서 A B C")
+    print("Round-Robin은 2단계씩, Priority는 C > B > A")
+    for name, (tasks, quantum) in policies.items():
+        order, first, done = run(tasks, quantum)
+        print(
+            f"{name:<12} {order}  교체 {switches(order)}회"
+            f"  평균 첫 응답 {sum(first.values()) / len(first):.0f}ms"
+            f"  평균 완료 {sum(done.values()) / len(done):.0f}ms"
+            f"  전체 {max(done.values()):.0f}ms"
+        )
+        print(
+            "             작업별 첫 응답/완료(ms)  "
+            + "  ".join(f"{t} {first[t]:.0f}/{done[t]:.0f}" for t in TASKS)
+        )
 
 
-def ms(stamp, begin):
-    fmt = "%Y-%m-%d %H:%M:%S,%f"
-    return (datetime.strptime(stamp, fmt) - datetime.strptime(begin, fmt)).total_seconds() * 1000
+def parse_time(stamp):
+    return datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S,%f")
 
 
-def observed(path):
-    """로그 하나에서 (순서, 평균 첫 응답, 평균 완료)를 꺼낸다."""
-    begin, seq, first, done = None, [], {}, {}
+def read_log(path):
+    """로그의 스케줄러 구간에서 (등록 순서, 단계별 (작업, 시각), 끝난 시각)을 꺼낸다."""
+    registered, steps, running = [], [], False
     with open(path, encoding="utf-8") as f:
         for line in f:
-            if m := BEGIN.match(line):
-                begin = m[1]
-            elif begin and (m := STEP.match(line)):
-                seq.append(m[2])
-                first.setdefault(m[2], ms(m[1], begin))
-                done[m[2]] = ms(m[1], begin)
-    if not seq:
-        return None
-    return "".join(seq), sum(first.values()) / len(first), sum(done.values()) / len(done)
+            if m := REGISTERED.match(line):
+                registered = re.findall(r"Thread-([A-Z])", m[2])
+            elif BEGIN.match(line):
+                running = True
+            elif running and (m := STEP.match(line)):
+                steps.append((m[2], parse_time(m[1])))
+            elif running and (m := END.match(line)):
+                return registered, steps, parse_time(m[1])
+    return None
 
 
-def main():
-    if len(sys.argv) < 2:
-        print(__doc__)
-        return 2
-    expected = {
-        "FCFS": fcfs(TASKS),
-        "Round-Robin (2단계씩)": round_robin(TASKS, 2),
-        "Priority (B > C > A)": priority(TASKS, ["B", "C", "A"]),
-    }
-    print("기법별 예상 (등록 순서 A, B, C)")
-    for name, seq in expected.items():
-        print(f"  {''.join(seq)}  교체 {switches(seq)}회  {name}")
-
-    groups = defaultdict(list)
-    for path in sys.argv[1:]:
-        if result := observed(path):
-            groups[result[0]].append(result[1:])
-    print(f"실제 로그 {sum(map(len, groups.values()))}개")
-    for seq, times in sorted(groups.items(), key=lambda g: -len(g[1])):
-        same = [name for name, want in expected.items() if "".join(want) == seq]
-        response, finish = (sum(col) / len(times) for col in zip(*times))
-        print(
-            f"  {seq}  {len(times)}개  일치: {', '.join(same) or '없음'}"
-            f"  평균 첫 응답 {response:.0f}ms  평균 완료 {finish:.0f}ms"
-        )
-    return 0
+def describe(path):
+    result = read_log(path)
+    if not result or not result[1]:
+        print(f"{path}\n  스케줄러 구간이 없다")
+        return
+    registered, steps, end = result
+    order = "".join(task for task, _ in steps)
+    # 같은 작업이 이어지는 구간 하나가 '한 차례'다. 다음 차례가 시작할 때까지를 교체 주기로 본다
+    turns = [list(group) for _, group in groupby(steps, key=lambda s: s[0])]
+    starts = [turn[0][1] for turn in turns] + [end]
+    periods = [(b - a).total_seconds() * 1000 for a, b in zip(starts, starts[1:])]
+    lengths = sorted({len(turn) for turn in turns})
+    seen = list(dict.fromkeys(order))
+    print(path)
+    print(
+        f"  {order}  교체 {switches(order)}회, 한 차례 {'~'.join(map(str, lengths))}단계"
+        f"(평균 {sum(periods) / len(periods):.0f}ms)"
+    )
+    print(
+        f"  중간에 끊긴 작업 {'있음' if len(turns) > len(seen) else '없음'}, "
+        f"등록 순서 {''.join(registered)}, 실행 시작 순서 {''.join(seen)}"
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if len(sys.argv) > 1:
+        for log in sys.argv[1:]:
+            describe(log)
+    else:
+        measure()

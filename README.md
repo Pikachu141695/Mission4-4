@@ -28,7 +28,7 @@
 | Deadlock: 마지막 로그 지점 | [핵심 증거 3](#핵심-증거-3-deadlock) | `WAITING for [Shared_Memory_A]... (Status: BLOCKED)` |
 | Deadlock: 스레드와 락 대기의 논리적 증명 | [3-3](#3-3-교착상태-4대-조건과-로그), [issue-3 3.1](docs/issue-3-deadlock.md#31-로그로-증명하기) | 세 스레드 모두 `futex`, `TIMEOUT` `none`, `15->15` |
 | Deadlock: `MULTI_THREAD_ENABLE` 비교 | [issue-3 4.2](docs/issue-3-deadlock.md#42-before--after) | true 10/10 정지, false 0/10 |
-| 보너스: 스케줄링 추론 | [5](#5-스케줄링-기법의-징후-보너스), [analysis](docs/analysis-scheduling.md) | `AAAAABBBBBCCCCC  2개  일치: FCFS` |
+| 보너스: 스케줄링 추론 | [5](#5-스케줄링-기법의-징후-보너스), [analysis](docs/analysis-scheduling.md) | `AAAAABBBBBCCCCC  교체 2회` |
 | 사전 준비 조건 | [실행 환경](#실행-환경과-사전-조건) | `All Boot Checks Passed!` |
 | 목표 1 메모리 구조와 누수의 영향 | [1-1 ~ 1-4](#1-1-메모리-구조-rss와-vsz) | 이웃 작업의 읽기 시간 16ms → 156ms |
 | 목표 2 CPU 과점유와 지연의 원리 | [2-1 ~ 2-3](#2-1-cpu-과점유가-지연을-만드는-원리) | 같은 일이 0.14초 → 0.53초 |
@@ -366,17 +366,28 @@ $ python3 examples/race_and_deadlock.py race
 | Round-Robin | 정해진 시간만큼 돌아가며 | 100%가 되기 전에 `Preempted`, 나중에 `Resumed`가 나온다 |
 | Priority | 우선순위가 높은 것부터 | 등록 순서와 다른 순서가 되풀이된다 |
 
-이 환경의 로그는 등록 순서 A, B, C 그대로 하나씩 끝났으므로 **FCFS로 추론**합니다. 되풀이한 43회도 같았습니다.
-같은 프로그램이 `/etc/machine-id`가 다른 머신에서는 나머지 두 패턴도 보였습니다. 세 패턴을 비교한 결과입니다.
+이 환경의 로그는 등록 순서 A, B, C 그대로 하나씩 끝났으므로 **FCFS로 추론**합니다. 순서를 기록한 54회가 모두 같았습니다.
+다만 도구를 미리 설치한 다른 이미지에서는 시작 순서가 B, C, A였습니다. 두 환경의 로그를 정리한 결과입니다.
 
 ```text
-실제 로그 4개
-  AAAAABBBBBCCCCC  2개  일치: FCFS  평균 첫 응답 252ms  평균 완료 454ms
-  BBBBBCCCCCAAAAA  1개  일치: Priority (B > C > A)  평균 첫 응답 252ms  평균 완료 453ms
-  AABBCCAABBCCABC  1개  일치: Round-Robin (2단계씩)  평균 첫 응답 151ms  평균 완료 957ms
+$ python3 examples/scheduling_patterns.py evidence/scheduling/this-env.log evidence/scheduling/other-image.log
+evidence/scheduling/this-env.log
+  AAAAABBBBBCCCCC  교체 2회, 한 차례 5단계(평균 252ms)
+  중간에 끊긴 작업 없음, 등록 순서 ABC, 실행 시작 순서 ABC
+evidence/scheduling/other-image.log
+  BBBBBCCCCCAAAAA  교체 2회, 한 차례 5단계(평균 252ms)
+  중간에 끊긴 작업 없음, 등록 순서 ABC, 실행 시작 순서 BCA
 ```
 
-Round-Robin은 첫 응답이 빨라 웹 서버에, FCFS는 완료가 빠르고 교체 비용이 적어 배치 서버에 어울립니다. 근거와 한계는 [analysis-scheduling.md](docs/analysis-scheduling.md)에 있습니다.
+장단점은 제공 프로그램이 아니라 예제 프로그램으로 비교했습니다. 길이가 같은 작업 3개를 세 기법으로 실행한 결과입니다.
+
+| 기법 | 평균 첫 응답 | 평균 완료 | 교체 | 어울리는 서비스 |
+|---|---|---|---|---|
+| FCFS | 250ms | 500ms | 2회 | 처리량이 중요한 배치 서버 |
+| Round-Robin (2단계씩) | 100ms | 700ms | 8회 | 응답이 중요한 웹 서버 |
+| Priority | 250ms | 500ms | 2회 | 급한 일이 정해진 알림, 결제 승인 |
+
+근거와 한계는 [analysis-scheduling.md](docs/analysis-scheduling.md)에 있습니다.
 
 ## 6 설정 변경이 임시 조치인 이유와 근본 해결
 
@@ -396,7 +407,7 @@ Round-Robin은 첫 응답이 빨라 웹 서버에, FCFS는 완료가 빠르고 �
 - 세 설정이 모두 권장 범위이면 프로그램은 `Scenario Selected: [Healthy System Monitoring]`을 남기고 다른 일을 합니다. Before와 After는 설정만이 아니라 실행하는 코드도 다를 수 있습니다.
 - After의 "생존"은 180초 관찰 안에서 확인한 것입니다. 더 긴 관찰은 671초까지입니다.
 - `SYS_CPU`와 `SYS_AVAIL`은 서버 전체 값이라 같은 서버에서 동시에 돌던 다른 컨테이너의 몫도 들어 있습니다.
-- 스케줄링 패턴은 머신에 따라 달라졌습니다. 다른 컴퓨터에서는 다른 결과가 나올 수 있습니다.
+- 스케줄링 순서는 이미지에 따라 달랐습니다. 다른 컴퓨터에서는 다른 결과가 나올 수 있습니다.
 
 ## 파일 안내
 

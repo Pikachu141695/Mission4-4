@@ -47,3 +47,21 @@ $ python3 examples/cpu_contention.py 0
 걸린 시간  0.27초  CPU 시간 0.14초  대기 시간  0.14초  <- 부하 1개
 걸린 시간  0.53초  CPU 시간 0.13초  대기 시간  0.40초  <- 부하 3개
 걸린 시간  0.18초  CPU 시간 0.13초  대기 시간  0.05초  <- 부하 3개, nice=10
+
+$ python3 examples/scheduling_patterns.py
+작업 3개, 작업마다 5단계, 한 단계 50ms, 도착 순서 A B C
+Round-Robin은 2단계씩, Priority는 C > B > A
+FCFS         AAAAABBBBBCCCCC  교체 2회  평균 첫 응답 250ms  평균 완료 500ms  전체 750ms
+             작업별 첫 응답/완료(ms)  A 0/250  B 250/500  C 500/750
+Round-Robin  AABBCCAABBCCABC  교체 8회  평균 첫 응답 100ms  평균 완료 700ms  전체 750ms
+             작업별 첫 응답/완료(ms)  A 0/650  B 100/700  C 200/750
+Priority     CCCCCBBBBBAAAAA  교체 2회  평균 첫 응답 250ms  평균 완료 500ms  전체 750ms
+             작업별 첫 응답/완료(ms)  A 500/750  B 250/500  C 0/250
+
+$ python3 examples/scheduling_patterns.py evidence/scheduling/this-env.log evidence/scheduling/other-image.log
+evidence/scheduling/this-env.log
+  AAAAABBBBBCCCCC  교체 2회, 한 차례 5단계(평균 252ms)
+  중간에 끊긴 작업 없음, 등록 순서 ABC, 실행 시작 순서 ABC
+evidence/scheduling/other-image.log
+  BBBBBCCCCCAAAAA  교체 2회, 한 차례 5단계(평균 252ms)
+  중간에 끊긴 작업 없음, 등록 순서 ABC, 실행 시작 순서 BCA
