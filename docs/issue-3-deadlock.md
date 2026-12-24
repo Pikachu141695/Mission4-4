@@ -2,7 +2,7 @@
 
 | 육하원칙 | 내용 |
 |---|---|
-| 누가 | `agent-app-leak`의 작업 프로세스 (PID 898)와 그 안의 `Worker-Thread-1`, `Worker-Thread-2` |
+| 누가 | `agent-app-leak`의 작업 프로세스 (PID 898, 실행 계정 `agent-admin`)와 그 안의 `Worker-Thread-1`, `Worker-Thread-2` |
 | 언제 | 2026-12-23 10:02:44.494 시작, 10:02:53.734에 마지막 로그. 관찰을 끝낸 10:05:44까지 170초 동안 무응답 (UTC) |
 | 어디서 | Docker 컨테이너 `m44-case-deadlock-before` (이미지 `ubuntu:24.04`) |
 | 무엇을 | 프로세스는 살아 있지만 CPU 0.0%, 메모리 고정, 로그 중단 상태로 멈췄다 |
